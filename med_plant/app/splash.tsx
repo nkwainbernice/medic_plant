@@ -140,7 +140,7 @@ const SplashScreen = () => {
 
               <Pressable
 
-                onPress={() => router.push("/login")}
+               onPress={() => router.push("/(auth)/signup")}
 
                 onPressIn={handlePressIn}
 

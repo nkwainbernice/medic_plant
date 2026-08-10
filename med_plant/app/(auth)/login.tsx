@@ -24,7 +24,7 @@ export default function LoginScreen() {
         style={styles.header}
       >
         <View style={styles.logoContainer}>
-          <Ionicons name="leaf" size={50} color="#2E7D32" />
+          <Ionicons name="leaf" size={45} color="#2E7D32" />
         </View>
 
         <Text style={styles.headerTitle}>Welcome Back</Text>
@@ -51,6 +51,7 @@ export default function LoginScreen() {
             placeholderTextColor="#999"
             keyboardType="email-address"
             autoCapitalize="none"
+            autoCorrect={false}
             style={styles.input}
             value={email}
             onChangeText={setEmail}
@@ -71,6 +72,7 @@ export default function LoginScreen() {
             placeholder="Enter your password"
             placeholderTextColor="#999"
             secureTextEntry={secureText}
+            autoCapitalize="none"
             style={styles.input}
             value={password}
             onChangeText={setPassword}
@@ -80,7 +82,11 @@ export default function LoginScreen() {
             onPress={() => setSecureText(!secureText)}
           >
             <Ionicons
-              name={secureText ? "eye-off-outline" : "eye-outline"}
+              name={
+                secureText
+                  ? "eye-off-outline"
+                  : "eye-outline"
+              }
               size={22}
               color="#2E7D32"
             />
@@ -97,7 +103,7 @@ export default function LoginScreen() {
         {/* Login Button */}
         <TouchableOpacity
           activeOpacity={0.8}
-          onPress={() => router.replace("/home")}
+          onPress={() => router.replace("/(tabs)")}
         >
           <LinearGradient
             colors={["#43A047", "#2E7D32"]}
@@ -114,7 +120,7 @@ export default function LoginScreen() {
           </Text>
 
           <TouchableOpacity
-            onPress={() => router.push("/register")}
+            onPress={() => router.push("/(auth)/signup")}
           >
             <Text style={styles.signupLink}> Sign Up</Text>
           </TouchableOpacity>

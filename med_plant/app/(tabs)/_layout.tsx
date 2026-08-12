@@ -1,180 +1,208 @@
+
 import React from "react";
-import { StyleSheet, View } from "react-native";
-import { Tabs } from "expo-router";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Tabs, usePathname, router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+type TabButtonProps = {
+  icon: keyof typeof Ionicons.glyphMap;
+  activeIcon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  active: boolean;
+  onPress: () => void;
+};
+
+function TabButton({
+  icon,
+  activeIcon,
+  label,
+  active,
+  onPress,
+}: TabButtonProps) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.tabButton,
+        pressed && styles.pressed,
+      ]}
+    >
+      <Ionicons
+        name={active ? activeIcon : icon}
+        size={22}
+        color={active ? "#2E7D32" : "#899289"}
+      />
+
+      <Text
+        style={[
+          styles.tabLabel,
+          active && styles.activeLabel,
+        ]}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+function CustomTabBar() {
+  const pathname = usePathname();
+  const insets = useSafeAreaInsets();
+
+  const isHome = pathname === "/(tabs)" || pathname === "/";
+  const isScan = pathname.includes("/scan");
+  const isHistory = pathname.includes("/history");
+  const isProfile = pathname.includes("/profile");
+
+  return (
+    <View
+      style={[
+        styles.wrapper,
+        {
+          paddingBottom: Math.max(insets.bottom, 10),
+        },
+      ]}
+    >
+      <View style={styles.tabBar}>
+        <TabButton
+          icon="home-outline"
+          activeIcon="home"
+          label="Home"
+          active={isHome}
+          onPress={() => router.replace("/(tabs)")}
+        />
+
+        <TabButton
+          icon="leaf-outline"
+          activeIcon="leaf"
+          label="Library"
+          active={isHistory}
+          onPress={() => router.replace("/(tabs)/history")}
+        />
+
+        <Pressable
+          onPress={() => router.push("/(tabs)/scan")}
+          style={({ pressed }) => [
+            styles.scanTab,
+            pressed && styles.scanPressed,
+          ]}
+        >
+          <View style={styles.scanIcon}>
+            <Ionicons
+              name="scan"
+              size={25}
+              color="#FFFFFF"
+            />
+          </View>
+
+          <Text style={styles.scanLabel}>Scan</Text>
+        </Pressable>
+
+        <TabButton
+          icon="person-outline"
+          activeIcon="person"
+          label="Profile"
+          active={isProfile}
+          onPress={() => router.replace("/(tabs)/profile")}
+        />
+      </View>
+    </View>
+  );
+}
 
 export default function TabsLayout() {
   return (
     <Tabs
+      tabBar={() => <CustomTabBar />}
       screenOptions={{
         headerShown: false,
-
-        tabBarActiveTintColor: "#2E7D32",
-        tabBarInactiveTintColor: "#9AA39B",
-
-        tabBarStyle: styles.tabBar,
-
-        tabBarLabelStyle: styles.tabBarLabel,
-
-        tabBarItemStyle: styles.tabBarItem,
       }}
     >
-      {/* HOME */}
-
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "Home",
-
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons
-              name="home-outline"
-              size={size}
-              color={color}
-            />
-          ),
-        }}
-      />
-
-      {/* SCAN */}
-
-      <Tabs.Screen
-        name="scan"
-        options={{
-          title: "Scan",
-
-          tabBarLabel: () => null,
-
-          tabBarIcon: () => (
-            <View style={styles.scanButton}>
-              <View style={styles.scanButtonInner}>
-                <Ionicons
-                  name="scan"
-                  size={28}
-                  color="#FFFFFF"
-                />
-              </View>
-            </View>
-          ),
-        }}
-      />
-
-      {/* HISTORY */}
-
-      <Tabs.Screen
-        name="history"
-        options={{
-          title: "History",
-
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons
-              name="time-outline"
-              size={size}
-              color={color}
-            />
-          ),
-        }}
-      />
-
-      {/* PROFILE */}
-
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: "Profile",
-
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons
-              name="person-outline"
-              size={size}
-              color={color}
-            />
-          ),
-        }}
-      />
+      <Tabs.Screen name="index" />
+      <Tabs.Screen name="scan" />
+      <Tabs.Screen name="history" />
+      <Tabs.Screen name="profile" />
     </Tabs>
   );
 }
 
 const styles = StyleSheet.create({
+  wrapper: {
+    backgroundColor: "transparent",
+  },
+
   tabBar: {
-    position: "absolute",
-
-    left: 15,
-    right: 15,
-    bottom: 15,
-
-    height: 70,
-
-    borderRadius: 25,
-
+    minHeight: 72,
     backgroundColor: "#FFFFFF",
+    borderTopWidth: 1,
+    borderTopColor: "#E7ECE5",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-around",
+    paddingHorizontal: 8,
+    position: "relative",
+  },
 
-    borderTopWidth: 0,
+  tabButton: {
+    width: 75,
+    height: 62,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+  },
 
-    elevation: 10,
+  tabLabel: {
+    fontSize: 10,
+    fontWeight: "600",
+    color: "#899289",
+  },
 
+  activeLabel: {
+    color: "#2E7D32",
+    fontWeight: "800",
+  },
+
+  scanTab: {
+    width: 76,
+    height: 82,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: -25,
+  },
+
+  scanIcon: {
+    width: 58,
+    height: 58,
+    borderRadius: 20,
+    backgroundColor: "#2E7D32",
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 5,
+    borderColor: "#F7F9F5",
     shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 5,
     },
     shadowOpacity: 0.12,
-    shadowRadius: 12,
-
-    paddingTop: 5,
-    paddingBottom: 5,
-  },
-
-  tabBarItem: {
-    height: 65,
-  },
-
-  tabBarLabel: {
-    fontSize: 11,
-    fontWeight: "600",
-  },
-
-  /*
-   * CENTRAL SCAN BUTTON
-   */
-
-  scanButton: {
-    width: 70,
-    height: 70,
-
-    borderRadius: 35,
-
-    backgroundColor: "#E8F5E9",
-
-    justifyContent: "center",
-    alignItems: "center",
-
-    marginTop: -30,
-
-    borderWidth: 5,
-    borderColor: "#F7FBF7",
-
-    elevation: 8,
-
-    shadowColor: "#2E7D32",
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.25,
     shadowRadius: 8,
+    elevation: 5,
   },
 
-  scanButtonInner: {
-    width: 54,
-    height: 54,
+  scanLabel: {
+    color: "#2E7D32",
+    fontSize: 10,
+    fontWeight: "800",
+    marginTop: 2,
+  },
 
-    borderRadius: 27,
+  pressed: {
+    opacity: 0.7,
+  },
 
-    backgroundColor: "#2E7D32",
-
-    justifyContent: "center",
-    alignItems: "center",
+  scanPressed: {
+    transform: [{ scale: 0.94 }],
   },
 });
+

@@ -107,13 +107,13 @@ const SplashScreen = () => {
 
 
             <Text style={styles.title}>
-              Medic plants
+              Medleaf
             </Text>
 
 
 
             <Text style={styles.subtitle}>
-              AI-Powered Medicinal Plant Recognition
+             discover botanical and traditional medicinal uses of plants .
             </Text>
 
 
@@ -140,7 +140,7 @@ const SplashScreen = () => {
 
               <Pressable
 
-               onPress={() => router.push("/(auth)/signup")}
+               onPress={() => router.push("./(/onboarding")}
 
                 onPressIn={handlePressIn}
 

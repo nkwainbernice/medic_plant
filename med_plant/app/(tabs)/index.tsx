@@ -1,9 +1,574 @@
+
 import React from "react";
- import { Image, ImageBackground, ScrollView, StyleSheet, Text, TouchableOpacity, View, } from "react-native";
-  import { SafeAreaView } from "react-native-safe-area-context";
-   import { Ionicons } from "@expo/vector-icons";
-    import { router } from "expo-router"; type Plant = { id: string; name: string; scientificName: string; image: string; description: string; };
-     const featuredPlants: Plant[] = [
-         { id: "1", name: "Aloe Vera", scientificName: "Aloe barbadensis", image: "https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=900&q=85", description: "A succulent traditionally valued for soothing skin.", },
-          { id: "2", name: "Neem", scientificName: "Azadirachta indica", image: "https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&w=900&q=85", description: "A tropical tree widely used in traditional medicine.", }, ];
-             export default function HomeScreen() { const handleScan = () => { router.push("/(tabs)/scan"); }; const handleHistory = () => { router.push("/(tabs)/history"); }; return ( <SafeAreaView style={styles.safeArea}> <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.container} > {/* Header */} <View style={styles.header}> <View> <Text style={styles.greeting}>Good morning</Text> <Text style={styles.username}>Plant Explorer</Text> </View> <TouchableOpacity style={styles.notificationButton} activeOpacity={0.8} > <Ionicons name="notifications-outline" size={22} color="#24452A" /> <View style={styles.notificationDot} /> </TouchableOpacity> </View> {/* Natural Hero */} <ImageBackground source={{ uri: "https://images.unsplash.com/photo-1497250681960-ef046c08a56e?auto=format&fit=crop&w=1200&q=85", }} style={styles.hero} imageStyle={styles.heroImage} > <View style={styles.heroOverlay} /> <View style={styles.heroContent}> <View style={styles.heroBadge}> <Ionicons name="leaf-outline" size={15} color="#FFFFFF" /> <Text style={styles.heroBadgeText}> MEDICINAL PLANT DISCOVERY </Text> </View> <Text style={styles.heroTitle}> Nature has{"\n"} a lot to teach us. </Text> <Text style={styles.heroSubtitle}> Identify plants, explore their properties, and discover traditional medicinal knowledge. </Text> </View> </ImageBackground> {/* Scan Action */} <TouchableOpacity activeOpacity={0.9} onPress={handleScan} style={styles.scanCard} > <View style={styles.scanIconContainer}> <Ionicons name="camera-outline" size={25} color="#FFFFFF" /> </View> <View style={styles.scanContent}> <Text style={styles.scanTitle}>Identify a plant</Text> <Text style={styles.scanDescription}> Take a clear photo of a leaf and let AI help identify it. </Text> </View> <View style={styles.arrowButton}> <Ionicons name="arrow-forward" size={19} color="#24582C" /> </View> </TouchableOpacity> {/* Featured Plants */} <View style={styles.sectionHeader}> <View> <Text style={styles.sectionTitle}>Explore plants</Text> <Text style={styles.sectionSubtitle}> Discover plants from nature </Text> </View> <TouchableOpacity activeOpacity={0.7}> <Text style={styles.viewAll}>See all</Text> </TouchableOpacity> </View> <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.plantList} > {featuredPlants.map((plant) => ( <TouchableOpacity key={plant.id} style={styles.plantCard} activeOpacity={0.9} > <Image source={{ uri: plant.image }} style={styles.plantImage} /> <View style={styles.plantCardContent}> <Text style={styles.plantName}>{plant.name}</Text> <Text style={styles.scientificName}> {plant.scientificName} </Text> <Text style={styles.plantDescription} numberOfLines={2} > {plant.description} </Text> </View> </TouchableOpacity> ))} </ScrollView> {/* What You Can Discover */} <View style={styles.sectionHeader}> <View> <Text style={styles.sectionTitle}> What you can discover </Text> <Text style={styles.sectionSubtitle}> Learn more about every plant </Text> </View> </View> <View style={styles.discoveryCard}> <View style={styles.discoveryItem}> <View style={styles.discoveryIcon}> <Ionicons name="leaf-outline" size={21} color="#376B3E" /> </View> <View style={styles.discoveryText}> <Text style={styles.discoveryTitle}> Plant identity </Text> <Text style={styles.discoveryDescription}> Common and scientific names of the plant. </Text> </View> </View> <View style={styles.divider} /> <View style={styles.discoveryItem}> <View style={styles.discoveryIcon}> <Ionicons name="flask-outline" size={21} color="#376B3E" /> </View> <View style={styles.discoveryText}> <Text style={styles.discoveryTitle}> Medicinal information </Text> <Text style={styles.discoveryDescription}> Explore traditional uses and plant properties. </Text> </View> </View> <View style={styles.divider} /> <View style={styles.discoveryItem}> <View style={styles.discoveryIcon}> <Ionicons name="book-outline" size={21} color="#376B3E" /> </View> <View style={styles.discoveryText}> <Text style={styles.discoveryTitle}> Plant knowledge </Text> <Text style={styles.discoveryDescription}> Learn interesting facts about medicinal plants. </Text> </View> </View> </View> {/* Recent Scans */} <View style={styles.sectionHeader}> <View> <Text style={styles.sectionTitle}>Recent scans</Text> <Text style={styles.sectionSubtitle}> Your latest discoveries </Text> </View> <TouchableOpacity onPress={handleHistory} activeOpacity={0.7} > <Text style={styles.viewAll}>View all</Text> </TouchableOpacity> </View> <View style={styles.emptyHistory}> <View style={styles.emptyImageContainer}> <Ionicons name="scan-outline" size={25} color="#52765A" /> </View> <View style={styles.emptyContent}> <Text style={styles.emptyTitle}> No plants scanned yet </Text> <Text style={styles.emptyDescription}> Your plant discoveries will appear here. </Text> </View> <TouchableOpacity style={styles.emptyButton} onPress={handleScan} activeOpacity={0.8} > <Ionicons name="arrow-forward" size={18} color="#376B3E" /> </TouchableOpacity> </View> </ScrollView> </SafeAreaView> ); } const styles = StyleSheet.create({ safeArea: { flex: 1, backgroundColor: "#F5F3EA", }, container: { paddingHorizontal: 18, paddingTop: 10, paddingBottom: 120, }, /* Header */ header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 22, }, greeting: { fontSize: 14, color: "#7A827A", marginBottom: 4, }, username: { fontSize: 23, fontWeight: "800", color: "#1D3421", }, notificationButton: { width: 46, height: 46, borderRadius: 23, backgroundColor: "#FFFFFF", justifyContent: "center", alignItems: "center", borderWidth: 1, borderColor: "#E2E6DD", }, notificationDot: { position: "absolute", top: 10, right: 10, width: 7, height: 7, borderRadius: 4, backgroundColor: "#5B8C61", }, /* Hero */ hero: { height: 310, borderRadius: 28, overflow: "hidden", marginBottom: 16, justifyContent: "flex-end", }, heroImage: { borderRadius: 28, }, heroOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(18, 45, 23, 0.40)", }, heroContent: { padding: 23, }, heroBadge: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", backgroundColor: "rgba(255,255,255,0.18)", borderWidth: 1, borderColor: "rgba(255,255,255,0.3)", paddingHorizontal: 10, paddingVertical: 7, borderRadius: 20, marginBottom: 14, }, heroBadgeText: { color: "#FFFFFF", fontSize: 9, fontWeight: "800", letterSpacing: 0.8, marginLeft: 5, }, heroTitle: { color: "#FFFFFF", fontSize: 31, lineHeight: 36, fontWeight: "800", marginBottom: 9, }, heroSubtitle: { color: "#EEF5EF", fontSize: 13, lineHeight: 20, maxWidth: 320, }, /* Scan Card */ scanCard: { flexDirection: "row", alignItems: "center", backgroundColor: "#FFFFFF", borderRadius: 22, padding: 16, marginBottom: 31, borderWidth: 1, borderColor: "#E2E8DF", shadowColor: "#233B27", shadowOffset: { width: 0, height: 5, }, shadowOpacity: 0.07, shadowRadius: 12, elevation: 3, }, scanIconContainer: { width: 52, height: 52, borderRadius: 17, backgroundColor: "#3D7145", justifyContent: "center", alignItems: "center", marginRight: 13, }, scanContent: { flex: 1, }, scanTitle: { fontSize: 16, fontWeight: "800", color: "#203C25", marginBottom: 4, }, scanDescription: { fontSize: 12, lineHeight: 17, color: "#7A847B", paddingRight: 5, }, arrowButton: { width: 38, height: 38, borderRadius: 19, backgroundColor: "#EDF3EA", justifyContent: "center", alignItems: "center", }, /* Sections */ sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 14, }, sectionTitle: { fontSize: 19, fontWeight: "800", color: "#203A24", marginBottom: 3, }, sectionSubtitle: { fontSize: 12, color: "#879087", }, viewAll: { color: "#46734C", fontSize: 13, fontWeight: "800", }, /* Plant Cards */ plantList: { gap: 14, paddingBottom: 31, }, plantCard: { width: 215, backgroundColor: "#FFFFFF", borderRadius: 22, overflow: "hidden", borderWidth: 1, borderColor: "#E3E8DF", shadowColor: "#233B27", shadowOffset: { width: 0, height: 4, }, shadowOpacity: 0.06, shadowRadius: 10, elevation: 2, }, plantImage: { width: "100%", height: 145, }, plantCardContent: { padding: 14, }, plantName: { color: "#203A24", fontSize: 18, fontWeight: "800", }, scientificName: { color: "#718074", fontSize: 11, fontStyle: "italic", marginTop: 3, }, plantDescription: { color: "#7C857D", fontSize: 11, lineHeight: 16, marginTop: 9, }, /* Discovery */ discoveryCard: { backgroundColor: "#FFFFFF", borderRadius: 22, paddingHorizontal: 16, marginBottom: 31, borderWidth: 1, borderColor: "#E3E8DF", }, discoveryItem: { flexDirection: "row", alignItems: "center", paddingVertical: 17, }, discoveryIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: "#EDF3EA", justifyContent: "center", alignItems: "center", marginRight: 13, }, discoveryText: { flex: 1, }, discoveryTitle: { fontSize: 14, fontWeight: "800", color: "#29442D", marginBottom: 4, }, discoveryDescription: { fontSize: 11, lineHeight: 16, color: "#7D877E", }, divider: { height: 1, backgroundColor: "#EDF0EA", marginLeft: 57, }, /* Recent Scans */ emptyHistory: { flexDirection: "row", alignItems: "center", backgroundColor: "#FFFFFF", borderRadius: 21, padding: 15, borderWidth: 1, borderColor: "#E3E8DF", }, emptyImageContainer: { width: 52, height: 52, borderRadius: 17, backgroundColor: "#EDF3EA", justifyContent: "center", alignItems: "center", marginRight: 13, }, emptyContent: { flex: 1, }, emptyTitle: { fontSize: 14, fontWeight: "800", color: "#29442D", marginBottom: 4, }, emptyDescription: { fontSize: 11, lineHeight: 16, color: "#858E86", }, emptyButton: { width: 38, height: 38, borderRadius: 19, backgroundColor: "#EDF3EA", justifyContent: "center", alignItems: "center", }, });
+import {
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+const recentPlants = [
+  {
+    id: "1",
+    name: "Aloe Vera",
+    scientificName: "Aloe barbadensis",
+    confidence: "94%",
+    image: require("../../assets/images/splash-background.jpg"),
+  },
+  {
+    id: "2",
+    name: "Neem",
+    scientificName: "Azadirachta indica",
+    confidence: "91%",
+    image: require("../../assets/images/splash-background.jpg"),
+  },
+];
+
+const popularPlants = [
+  {
+    id: "1",
+    name: "Aloe Vera",
+    image: require("../../assets/images/splash-background.jpg"),
+  },
+  {
+    id: "2",
+    name: "Neem",
+    image: require("../../assets/images/splash-background.jpg"),
+  },
+  {
+    id: "3",
+    name: "Mint",
+    image: require("../../assets/images/splash-background.jpg"),
+  },
+];
+
+export default function HomeScreen() {
+  const openScanner = () => {
+    router.push("/(tabs)/scan");
+  };
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
+        {/* HEADER */}
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.greeting}>Good morning 👋</Text>
+
+            <Text style={styles.heading}>
+              Discover the plants{"\n"}around you.
+            </Text>
+          </View>
+
+          <Pressable style={styles.notificationButton}>
+            <Ionicons
+              name="notifications-outline"
+              size={22}
+              color="#172018"
+            />
+
+            <View style={styles.notificationDot} />
+          </Pressable>
+        </View>
+
+        {/* SEARCH */}
+        <Pressable style={styles.searchBar}>
+          <Ionicons
+            name="search-outline"
+            size={21}
+            color="#7B857B"
+          />
+
+          <Text style={styles.searchPlaceholder}>
+            Search plants, herbs or species
+          </Text>
+
+          <Ionicons
+            name="options-outline"
+            size={20}
+            color="#7B857B"
+          />
+        </Pressable>
+
+        {/* SCAN CARD */}
+        <Pressable
+          style={({ pressed }) => [
+            styles.scanCard,
+            pressed && styles.cardPressed,
+          ]}
+          onPress={openScanner}
+        >
+          <Image
+            source={require("../../assets/images/splash-background.jpg")}
+            style={styles.scanImage}
+          />
+
+          <View style={styles.scanOverlay} />
+
+          <View style={styles.scanContent}>
+            <View style={styles.scanBadge}>
+              <Ionicons
+                name="sparkles"
+                size={15}
+                color="#FFFFFF"
+              />
+
+              <Text style={styles.scanBadgeText}>
+                AI PLANT IDENTIFICATION
+              </Text>
+            </View>
+
+            <Text style={styles.scanTitle}>
+              What plant is this?
+            </Text>
+
+            <Text style={styles.scanDescription}>
+              Take a photo of a leaf and let MedLeaf
+              identify it for you.
+            </Text>
+
+            <View style={styles.scanButton}>
+              <Ionicons
+                name="camera-outline"
+                size={20}
+                color="#FFFFFF"
+              />
+
+              <Text style={styles.scanButtonText}>
+                Scan a plant
+              </Text>
+
+              <Ionicons
+                name="arrow-forward"
+                size={18}
+                color="#FFFFFF"
+              />
+            </View>
+          </View>
+        </Pressable>
+
+        {/* RECENT */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>
+            Recent discoveries
+          </Text>
+
+          <Pressable
+            onPress={() => router.push("/(tabs)/history")}
+          >
+            <Text style={styles.seeAll}>See all</Text>
+          </Pressable>
+        </View>
+
+        {recentPlants.map((plant) => (
+          <Pressable
+            key={plant.id}
+            style={({ pressed }) => [
+              styles.recentCard,
+              pressed && styles.cardPressed,
+            ]}
+          >
+            <Image
+              source={plant.image}
+              style={styles.recentImage}
+            />
+
+            <View style={styles.recentInfo}>
+              <Text style={styles.plantName}>
+                {plant.name}
+              </Text>
+
+              <Text style={styles.scientificName}>
+                {plant.scientificName}
+              </Text>
+
+              <View style={styles.confidenceRow}>
+                <Ionicons
+                  name="checkmark-circle"
+                  size={16}
+                  color="#2E7D32"
+                />
+
+                <Text style={styles.confidenceText}>
+                  {plant.confidence} match
+                </Text>
+              </View>
+            </View>
+
+            <Ionicons
+              name="chevron-forward"
+              size={20}
+              color="#9AA39A"
+            />
+          </Pressable>
+        ))}
+
+        {/* DISCOVER */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>
+            Discover medicinal plants
+          </Text>
+
+          <Pressable>
+            <Text style={styles.seeAll}>Explore</Text>
+          </Pressable>
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.plantList}
+        >
+          {popularPlants.map((plant) => (
+            <Pressable
+              key={plant.id}
+              style={({ pressed }) => [
+                styles.plantCard,
+                pressed && styles.cardPressed,
+              ]}
+            >
+              <Image
+                source={plant.image}
+                style={styles.plantCardImage}
+              />
+
+              <View style={styles.plantCardContent}>
+                <Text style={styles.plantCardName}>
+                  {plant.name}
+                </Text>
+
+                <Text style={styles.learnMore}>
+                  Learn more
+                </Text>
+              </View>
+            </Pressable>
+          ))}
+        </ScrollView>
+
+        {/* INFO */}
+        <View style={styles.infoCard}>
+          <View style={styles.infoIcon}>
+            <Ionicons
+              name="information-circle-outline"
+              size={22}
+              color="#2E7D32"
+            />
+          </View>
+
+          <View style={styles.infoContent}>
+            <Text style={styles.infoTitle}>
+              Better photos, better results
+            </Text>
+
+            <Text style={styles.infoText}>
+              Use natural light and capture one clear
+              leaf for the best identification.
+            </Text>
+          </View>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#F7F9F5",
+  },
+
+  scrollContent: {
+    paddingHorizontal: 20,
+    paddingBottom: 30,
+  },
+
+  header: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    marginBottom: 22,
+  },
+
+  greeting: {
+    fontSize: 14,
+    color: "#6B746A",
+    fontWeight: "600",
+    marginBottom: 7,
+  },
+
+  heading: {
+    fontSize: 28,
+    lineHeight: 34,
+    color: "#172018",
+    fontWeight: "800",
+  },
+
+  notificationButton: {
+    width: 46,
+    height: 46,
+    borderRadius: 15,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+  },
+
+  notificationDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: "#E53935",
+    position: "absolute",
+    right: 12,
+    top: 10,
+  },
+
+  searchBar: {
+    height: 54,
+    borderRadius: 17,
+    backgroundColor: "#FFFFFF",
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    marginBottom: 20,
+    borderWidth: 1,
+    borderColor: "#E5EAE3",
+  },
+
+  searchPlaceholder: {
+    flex: 1,
+    fontSize: 14,
+    color: "#8A9389",
+    marginLeft: 11,
+  },
+
+  scanCard: {
+    height: 285,
+    borderRadius: 25,
+    overflow: "hidden",
+    marginBottom: 30,
+  },
+
+  scanImage: {
+    position: "absolute",
+    width: "100%",
+    height: "100%",
+  },
+
+  scanOverlay: {
+    position: "absolute",
+    width: "100%",
+    height: "100%",
+    backgroundColor: "rgba(8, 30, 13, 0.62)",
+  },
+
+  scanContent: {
+    flex: 1,
+    padding: 22,
+    justifyContent: "flex-end",
+  },
+
+  scanBadge: {
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(255,255,255,0.18)",
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    borderRadius: 20,
+    marginBottom: 12,
+    gap: 6,
+  },
+
+  scanBadgeText: {
+    color: "#FFFFFF",
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 0.5,
+  },
+
+  scanTitle: {
+    color: "#FFFFFF",
+    fontSize: 26,
+    fontWeight: "800",
+    marginBottom: 8,
+  },
+
+  scanDescription: {
+    color: "#E6EEE6",
+    fontSize: 14,
+    lineHeight: 21,
+    maxWidth: 310,
+    marginBottom: 18,
+  },
+
+  scanButton: {
+    alignSelf: "flex-start",
+    height: 46,
+    paddingHorizontal: 16,
+    borderRadius: 14,
+    backgroundColor: "#2E7D32",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+
+  scanButtonText: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "700",
+  },
+
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 13,
+  },
+
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: "800",
+    color: "#172018",
+  },
+
+  seeAll: {
+    color: "#2E7D32",
+    fontSize: 13,
+    fontWeight: "700",
+  },
+
+  recentCard: {
+    backgroundColor: "#FFFFFF",
+    minHeight: 82,
+    borderRadius: 18,
+    marginBottom: 10,
+    padding: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#E7ECE5",
+  },
+
+  recentImage: {
+    width: 62,
+    height: 62,
+    borderRadius: 13,
+  },
+
+  recentInfo: {
+    flex: 1,
+    marginLeft: 13,
+  },
+
+  plantName: {
+    fontSize: 16,
+    fontWeight: "800",
+    color: "#172018",
+    marginBottom: 3,
+  },
+
+  scientificName: {
+    fontSize: 12,
+    fontStyle: "italic",
+    color: "#7A857A",
+    marginBottom: 7,
+  },
+
+  confidenceRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+  },
+
+  confidenceText: {
+    fontSize: 11,
+    color: "#2E7D32",
+    fontWeight: "700",
+  },
+
+  plantList: {
+    paddingRight: 10,
+    paddingBottom: 5,
+  },
+
+  plantCard: {
+    width: 150,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 20,
+    overflow: "hidden",
+    marginRight: 12,
+    borderWidth: 1,
+    borderColor: "#E7ECE5",
+  },
+
+  plantCardImage: {
+    width: "100%",
+    height: 125,
+  },
+
+  plantCardContent: {
+    padding: 12,
+  },
+
+  plantCardName: {
+    fontSize: 15,
+    fontWeight: "800",
+    color: "#172018",
+    marginBottom: 4,
+  },
+
+  learnMore: {
+    fontSize: 11,
+    color: "#6B746A",
+  },
+
+  infoCard: {
+    flexDirection: "row",
+    backgroundColor: "#EAF4E9",
+    borderRadius: 20,
+    padding: 16,
+    marginTop: 24,
+  },
+
+  infoIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 13,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  infoContent: {
+    flex: 1,
+    marginLeft: 12,
+  },
+
+  infoTitle: {
+    fontSize: 14,
+    fontWeight: "800",
+    color: "#234025",
+    marginBottom: 4,
+  },
+
+  infoText: {
+    fontSize: 12,
+    lineHeight: 18,
+    color: "#5C6D5D",
+  },
+
+  cardPressed: {
+    opacity: 0.9,
+    transform: [{ scale: 0.99 }],
+  },
+});
+

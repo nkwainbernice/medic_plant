@@ -1,17 +1,17 @@
 import { router } from "expo-router";
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import {
-  Animated,
-  ImageBackground,
-  Pressable,
-  StatusBar,
-  StyleSheet,
-  Text,
-  View,
+    Animated,
+    ImageBackground,
+    Pressable,
+    StatusBar,
+    StyleSheet,
+    Text,
+    View,
 } from "react-native";
 
-import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 
 
 const SplashScreen = () => {
@@ -139,16 +139,10 @@ const SplashScreen = () => {
 
 
               <Pressable
-
-               onPress={() => router.push("./(/onboarding")}
-
+                onPress={() => router.push("/onboarding")}
                 onPressIn={handlePressIn}
-
                 onPressOut={handlePressOut}
-
               >
-
-
                 <LinearGradient
 
                   colors={[

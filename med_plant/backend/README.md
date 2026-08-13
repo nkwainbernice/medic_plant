@@ -1,4 +1,5 @@
-# Medic Plants — Backend
+git add ../med_plant.zip
+git commit -m "updated_scan"# Medic Plants — Backend
 
 FastAPI service that plugs into the existing scan flow:
 

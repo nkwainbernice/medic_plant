@@ -48,7 +48,7 @@ const slides: Slide[] = [
     description:
       "Save your discoveries and come back to them whenever you want.",
     icon: "bookmark-outline",
-    image: require("../assets/images/splash-background.jpg"),
+    image: require("../assets/images/onboarding1.jpg"),
   },
 ];
 

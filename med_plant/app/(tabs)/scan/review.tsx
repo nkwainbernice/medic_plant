@@ -1,489 +1,439 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   Alert,
   Image,
   Pressable,
-  SafeAreaView,
-  ScrollView,
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
-
-import AnalysisAnimation from './components/AnalysisAnimation';
-import { identifyPlant } from './services/plantApi';
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { router, useLocalSearchParams } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function ReviewScreen() {
-  const { uri } = useLocalSearchParams<{ uri: string }>();
+  const { image } = useLocalSearchParams<{
+    image: string;
+  }>();
 
-  const [analyzing, setAnalyzing] = useState(false);
-  const [result, setResult] = useState<any>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
 
-  const analyzePlant = async () => {
-    if (!uri || analyzing) {
+  const handleRetake = () => {
+    router.back();
+  };
+
+  const handleAnalyze = async () => {
+    if (!image || isAnalyzing) {
       return;
     }
 
     try {
-      setAnalyzing(true);
+      setIsAnalyzing(true);
 
-      const data = await identifyPlant(uri);
-
-      setResult(data);
+      /*
+       * Navigate to the analyzing screen.
+       *
+       * The actual API request will be performed there.
+       */
+      router.push({
+        pathname: "/scan/analyzing",
+        params: {
+          image,
+        },
+      });
     } catch (error) {
+      console.error("Unable to start analysis:", error);
+
+      setIsAnalyzing(false);
+
       Alert.alert(
-        'Analysis failed',
-        error instanceof Error
-          ? error.message
-          : 'Unable to identify this plant.',
+        "Something went wrong",
+        "We couldn't start the plant analysis."
       );
-    } finally {
-      setAnalyzing(false);
     }
   };
 
-  // Analysis animation
-  if (analyzing) {
-    return <AnalysisAnimation imageUri={uri} />;
-  }
-
-  // Result
-  if (result?.success) {
-    const plant = result.best_match;
-
+  if (!image) {
     return (
-      <SafeAreaView style={styles.resultScreen}>
-        <ScrollView contentContainerStyle={styles.resultContent}>
+      <SafeAreaView style={styles.errorContainer}>
+        <View style={styles.errorIcon}>
+          <Ionicons
+            name="image-outline"
+            size={42}
+            color="#2E7D32"
+          />
+        </View>
 
-          <View style={styles.resultImageContainer}>
-            <Image
-              source={{ uri }}
-              style={styles.resultImage}
-            />
+        <Text style={styles.errorTitle}>
+          No image selected
+        </Text>
 
-            <View style={styles.successBadge}>
-              <Ionicons
-                name="checkmark"
-                size={18}
-                color="#FFFFFF"
-              />
-            </View>
-          </View>
+        <Text style={styles.errorDescription}>
+          We couldn't find the plant image you selected.
+        </Text>
 
-          <Text style={styles.resultLabel}>
-            IDENTIFIED PLANT
+        <Pressable
+          style={styles.primaryButton}
+          onPress={() =>
+            router.replace("/(tabs)/scan")
+          }
+        >
+          <Text style={styles.primaryButtonText}>
+            Return to scanner
           </Text>
-
-          <Text style={styles.plantName}>
-            {plant?.common_names?.[0] || 'Unknown plant'}
-          </Text>
-
-          <Text style={styles.scientificName}>
-            {plant?.scientific_name || 'Scientific name unavailable'}
-          </Text>
-
-          {/* Confidence */}
-          <View style={styles.confidenceCard}>
-
-            <View style={styles.confidenceIcon}>
-              <Ionicons
-                name="analytics-outline"
-                size={21}
-                color="#2E7D32"
-              />
-            </View>
-
-            <View>
-              <Text style={styles.confidenceLabel}>
-                Identification confidence
-              </Text>
-
-              <Text style={styles.confidenceValue}>
-                {Math.round(
-                  (plant?.confidence || 0) * 100,
-                )}
-                %
-              </Text>
-            </View>
-
-          </View>
-
-          {/* Medicinal benefits */}
-          {result.benefits && (
-            <View style={styles.infoCard}>
-
-              <View style={styles.sectionHeader}>
-                <Ionicons
-                  name="leaf-outline"
-                  size={20}
-                  color="#2E7D32"
-                />
-
-                <Text style={styles.sectionTitle}>
-                  Medicinal information
-                </Text>
-              </View>
-
-              <Text style={styles.infoText}>
-                {typeof result.benefits === 'string'
-                  ? result.benefits
-                  : JSON.stringify(
-                      result.benefits,
-                      null,
-                      2,
-                    )}
-              </Text>
-
-            </View>
-          )}
-
-          <Pressable
-            style={styles.scanAgainButton}
-            onPress={() =>
-              router.replace('/(tabs)/scan')
-            }
-          >
-            <Ionicons
-              name="scan-outline"
-              size={20}
-              color="#FFFFFF"
-            />
-
-            <Text style={styles.scanAgainText}>
-              Scan another plant
-            </Text>
-          </Pressable>
-
-        </ScrollView>
+        </Pressable>
       </SafeAreaView>
     );
   }
 
-  // Review screen
   return (
-    <SafeAreaView style={styles.screen}>
+    <View style={styles.container}>
+      {/* IMAGE */}
+      <Image
+        source={{ uri: image }}
+        style={styles.image}
+        resizeMode="cover"
+      />
 
-      <View style={styles.header}>
+      {/* DARK OVERLAY */}
+      <View style={styles.imageOverlay} />
 
-        <Pressable
-          style={styles.backButton}
-          onPress={() => router.back()}
-        >
-          <Ionicons
-            name="arrow-back"
-            size={23}
-            color="#172117"
-          />
-        </Pressable>
+      <View style={styles.overlay}>
+        {/* HEADER */}
+        <SafeAreaView>
+          <View style={styles.header}>
+            <Pressable
+              style={styles.headerButton}
+              onPress={handleRetake}
+              disabled={isAnalyzing}
+            >
+              <Ionicons
+                name="close"
+                size={24}
+                color="#FFFFFF"
+              />
+            </Pressable>
 
-        <Text style={styles.headerTitle}>
-          Review photo
-        </Text>
-
-        <View style={{ width: 44 }} />
-
-      </View>
-
-      <View style={styles.previewContainer}>
-
-        {uri ? (
-          <Image
-            source={{ uri }}
-            style={styles.preview}
-            resizeMode="cover"
-          />
-        ) : (
-          <Text>No image selected</Text>
-        )}
-
-      </View>
-
-      <View style={styles.bottom}>
-
-        <Text style={styles.reviewTitle}>
-          Ready to identify?
-        </Text>
-
-        <Text style={styles.reviewText}>
-          Make sure the leaf is visible and sharp.
-          We'll analyze the photo and find the
-          closest plant match.
-        </Text>
-
-        <View style={styles.actions}>
-
-          <Pressable
-            style={styles.retakeButton}
-            onPress={() => router.back()}
-          >
-            <Ionicons
-              name="camera-outline"
-              size={20}
-              color="#2E7D32"
-            />
-
-            <Text style={styles.retakeText}>
-              Retake
+            <Text style={styles.headerTitle}>
+              Review photo
             </Text>
-          </Pressable>
 
-          <Pressable
-            style={styles.analyzeButton}
-            onPress={analyzePlant}
-          >
-            <Ionicons
-              name="sparkles-outline"
-              size={20}
-              color="#FFFFFF"
-            />
+            <View style={styles.headerSpacer} />
+          </View>
+        </SafeAreaView>
 
-            <Text style={styles.analyzeText}>
-              Analyze plant
-            </Text>
-          </Pressable>
+        {/* BOTTOM PANEL */}
+        <View style={styles.bottomPanel}>
+          <View style={styles.handle} />
 
+          <View style={styles.reviewHeader}>
+            <View style={styles.titleContainer}>
+              <Text style={styles.title}>
+                Is this leaf clear?
+              </Text>
+
+              <Text style={styles.description}>
+                Make sure the leaf is visible and
+                reasonably well lit before starting
+                the identification.
+              </Text>
+            </View>
+
+            <View style={styles.checkIcon}>
+              <Ionicons
+                name="checkmark"
+                size={22}
+                color="#2E7D32"
+              />
+            </View>
+          </View>
+
+          {/* QUALITY TIPS */}
+          <View style={styles.tips}>
+            <View style={styles.tip}>
+              <Ionicons
+                name="sunny-outline"
+                size={18}
+                color="#2E7D32"
+              />
+
+              <Text style={styles.tipText}>
+                Good lighting
+              </Text>
+            </View>
+
+            <View style={styles.tip}>
+              <Ionicons
+                name="scan-outline"
+                size={18}
+                color="#2E7D32"
+              />
+
+              <Text style={styles.tipText}>
+                Leaf visible
+              </Text>
+            </View>
+          </View>
+
+          {/* ACTIONS */}
+          <View style={styles.actions}>
+            <Pressable
+              style={[
+                styles.retakeButton,
+                isAnalyzing && styles.disabledButton,
+              ]}
+              onPress={handleRetake}
+              disabled={isAnalyzing}
+            >
+              <Ionicons
+                name="camera-reverse-outline"
+                size={20}
+                color="#2E7D32"
+              />
+
+              <Text style={styles.retakeText}>
+                Retake
+              </Text>
+            </Pressable>
+
+            <Pressable
+              style={[
+                styles.analyzeButton,
+                isAnalyzing && styles.disabledButton,
+              ]}
+              onPress={handleAnalyze}
+              disabled={isAnalyzing}
+            >
+              <Ionicons
+                name="sparkles"
+                size={19}
+                color="#FFFFFF"
+              />
+
+              <Text style={styles.analyzeText}>
+                Analyze plant
+              </Text>
+            </Pressable>
+          </View>
         </View>
-
       </View>
-
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
+  container: {
     flex: 1,
-    backgroundColor: '#F7FAF5',
+    backgroundColor: "#000000",
+  },
+
+  image: {
+    ...StyleSheet.absoluteFillObject,
+    width: "100%",
+    height: "100%",
+  },
+
+  imageOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0, 0, 0, 0.12)",
+  },
+
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: "space-between",
   },
 
   header: {
-    height: 64,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
     paddingHorizontal: 18,
+    paddingTop: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
 
-  backButton: {
+  headerButton: {
     width: 44,
     height: 44,
-    borderRadius: 14,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderRadius: 15,
+    backgroundColor: "rgba(0, 0, 0, 0.42)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  headerSpacer: {
+    width: 44,
+    height: 44,
   },
 
   headerTitle: {
+    color: "#FFFFFF",
     fontSize: 17,
-    fontWeight: '800',
-    color: '#172117',
+    fontWeight: "800",
   },
 
-  previewContainer: {
+  bottomPanel: {
+    backgroundColor: "#F7F9F5",
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+    paddingHorizontal: 22,
+    paddingTop: 10,
+    paddingBottom: 25,
+  },
+
+  handle: {
+    alignSelf: "center",
+    width: 42,
+    height: 4,
+    borderRadius: 3,
+    backgroundColor: "#CBD2CA",
+    marginBottom: 20,
+  },
+
+  reviewHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+
+  titleContainer: {
     flex: 1,
-    marginHorizontal: 18,
-    borderRadius: 28,
-    overflow: 'hidden',
-    backgroundColor: '#E8EEE5',
-    alignItems: 'center',
-    justifyContent: 'center',
+    paddingRight: 15,
   },
 
-  preview: {
-    width: '100%',
-    height: '100%',
+  title: {
+    fontSize: 21,
+    fontWeight: "800",
+    color: "#172018",
+    marginBottom: 6,
   },
 
-  bottom: {
-    padding: 22,
-    paddingBottom: 18,
+  description: {
+    fontSize: 13,
+    lineHeight: 19,
+    color: "#6B746A",
   },
 
-  reviewTitle: {
-    fontSize: 25,
-    fontWeight: '800',
-    color: '#172117',
+  checkIcon: {
+    width: 45,
+    height: 45,
+    borderRadius: 15,
+    backgroundColor: "#E8F5E9",
+    alignItems: "center",
+    justifyContent: "center",
   },
 
-  reviewText: {
-    color: '#697269',
-    lineHeight: 21,
-    marginTop: 7,
-    marginBottom: 18,
+  tips: {
+    flexDirection: "row",
+    gap: 10,
+    marginTop: 20,
+  },
+
+  tip: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 13,
+    paddingHorizontal: 11,
+    paddingVertical: 9,
+    gap: 6,
+  },
+
+  tipText: {
+    fontSize: 11,
+    color: "#526052",
+    fontWeight: "600",
   },
 
   actions: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 10,
+    marginTop: 22,
   },
 
   retakeButton: {
-    flex: 0.38,
+    flex: 0.8,
+    height: 55,
     borderRadius: 17,
-    backgroundColor: '#E6F2E4',
-    paddingVertical: 16,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
+    borderWidth: 1.5,
+    borderColor: "#2E7D32",
+    alignItems: "center",
+    justifyContent: "center",
+    flexDirection: "row",
     gap: 7,
   },
 
   retakeText: {
-    color: '#2E7D32',
-    fontWeight: '800',
+    color: "#2E7D32",
+    fontSize: 14,
+    fontWeight: "800",
   },
 
   analyzeButton: {
-    flex: 0.62,
+    flex: 1.2,
+    height: 55,
     borderRadius: 17,
-    backgroundColor: '#2E7D32',
-    paddingVertical: 16,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 7,
+    backgroundColor: "#2E7D32",
+    alignItems: "center",
+    justifyContent: "center",
+    flexDirection: "row",
+    gap: 8,
   },
 
   analyzeText: {
-    color: '#FFFFFF',
-    fontWeight: '800',
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "800",
   },
 
-  resultScreen: {
+  disabledButton: {
+    opacity: 0.55,
+  },
+
+  errorContainer: {
     flex: 1,
-    backgroundColor: '#F7FAF5',
+    backgroundColor: "#F7F9F5",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 28,
   },
 
-  resultContent: {
-    padding: 20,
-    paddingBottom: 35,
-  },
-
-  resultImageContainer: {
-    height: 300,
+  errorIcon: {
+    width: 86,
+    height: 86,
     borderRadius: 28,
-    overflow: 'hidden',
-    position: 'relative',
-    backgroundColor: '#E8EEE5',
+    backgroundColor: "#E8F5E9",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 20,
   },
 
-  resultImage: {
-    width: '100%',
-    height: '100%',
+  errorTitle: {
+    fontSize: 21,
+    fontWeight: "800",
+    color: "#172018",
+    marginBottom: 8,
   },
 
-  successBadge: {
-    position: 'absolute',
-    right: 14,
-    top: 14,
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#2E7D32',
-    alignItems: 'center',
-    justifyContent: 'center',
+  errorDescription: {
+    color: "#6B746A",
+    fontSize: 14,
+    textAlign: "center",
+    lineHeight: 21,
+    marginBottom: 25,
   },
 
-  resultLabel: {
-    color: '#2E7D32',
-    fontSize: 11,
-    fontWeight: '900',
-    letterSpacing: 1.5,
-    marginTop: 22,
+  primaryButton: {
+    height: 52,
+    paddingHorizontal: 25,
+    borderRadius: 16,
+    backgroundColor: "#2E7D32",
+    alignItems: "center",
+    justifyContent: "center",
   },
 
-  plantName: {
-    color: '#172117',
-    fontSize: 30,
-    fontWeight: '900',
-    marginTop: 4,
-  },
-
-  scientificName: {
-    color: '#697269',
+  primaryButtonText: {
+    color: "#FFFFFF",
     fontSize: 15,
-    fontStyle: 'italic',
-    marginTop: 3,
-  },
-
-  confidenceCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 19,
-    padding: 15,
-    marginTop: 18,
-    gap: 12,
-  },
-
-  confidenceIcon: {
-    width: 43,
-    height: 43,
-    borderRadius: 14,
-    backgroundColor: '#E6F2E4',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  confidenceLabel: {
-    color: '#697269',
-    fontSize: 12,
-    fontWeight: '700',
-  },
-
-  confidenceValue: {
-    color: '#2E7D32',
-    fontSize: 20,
-    fontWeight: '900',
-    marginTop: 1,
-  },
-
-  infoCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 19,
-    padding: 17,
-    marginTop: 12,
-  },
-
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#172117',
-  },
-
-  infoText: {
-    color: '#5F685F',
-    lineHeight: 20,
-    marginTop: 10,
-  },
-
-  scanAgainButton: {
-    marginTop: 18,
-    borderRadius: 17,
-    backgroundColor: '#2E7D32',
-    paddingVertical: 16,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 8,
-  },
-
-  scanAgainText: {
-    color: '#FFFFFF',
-    fontWeight: '800',
-    fontSize: 15,
-  },
-
-  permissionScreen: {
-    flex: 1,
-    backgroundColor: '#F7FAF5',
+    fontWeight: "700",
   },
 });
